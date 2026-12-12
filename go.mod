@@ -1,4 +1,4 @@
-module code-etcetera.io/server
+module github.com/gokunguru/learn-go
 
 go 1.27.5
 

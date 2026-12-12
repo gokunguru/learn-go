@@ -3,36 +3,22 @@ package main
 import (
 	"fmt"
 	"log"
-	"os"
-	"strconv"
 
 	"github.com/scrapli/scrapligo/driver/options"
 	"github.com/scrapli/scrapligo/platform"
+
+	"github.com/gokunguru/learn-go/internal/config"
 )
 
-func mustEnv(key string) string {
-	val := os.Getenv(key)
-	if val == "" {
-		log.Fatalf("variable manquante : %s", key)
-	}
-	return val
-}
-
 func main() {
-	host := mustEnv("DEVNET_HOST")
-	user := mustEnv("DEVNET_USER")
-	pass := mustEnv("DEVNET_PASS")
-	port, err := strconv.Atoi(mustEnv("DEVNET_SSH_PORT"))
-	if err != nil {
-		log.Fatalf("port invalide : %v", err)
-	}
+	cfg := config.LoadDevice("DEVNET_SSH_PORT")
 
 	p, err := platform.NewPlatform(
 		"cisco_iosxe",
-		host,
-		options.WithPort(port),
-		options.WithAuthUsername(user),
-		options.WithAuthPassword(pass),
+		cfg.Host,
+		options.WithPort(cfg.Port),
+		options.WithAuthUsername(cfg.User),
+		options.WithAuthPassword(cfg.Pass),
 		options.WithAuthNoStrictKey(),
 	)
 	if err != nil {
