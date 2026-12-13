@@ -11,7 +11,8 @@ Hands-on Go experiments focused on **network automation** against a Cisco IOS-XE
 │   ├── cli-interfaces/      # SSH CLI query (show ip interface brief) via scrapligo/platform
 │   └── netconf-interfaces/  # NETCONF + YANG (ietf-interfaces) decoded into Go structs
 ├── internal/
-│   └── config/              # Shared environment variable loader
+│   ├── config/              # Shared environment variable loader
+│   └── yang/                # ietf-interfaces NETCONF XML decoder + unit tests
 ├── .env.example
 └── go.mod
 ```
@@ -25,9 +26,12 @@ cp .env.example .env
 set -a && source .env && set +a
 ```
 
-## Run
+## Run & Test
 
 ```bash
+# Run offline unit tests
+go test -v ./...
+
 # 1. SSH CLI (scrapligo platform driver)
 go run ./cmd/cli-interfaces
 
