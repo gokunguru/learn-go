@@ -44,6 +44,6 @@ func main() {
 	}
 
 	for _, iface := range interfaces {
-		fmt.Printf("%-20s enabled=%-5v ip=%s\n", iface.Name, iface.Enabled, iface.IPv4Display())
+		fmt.Println(iface.FormatLine())
 	}
 }

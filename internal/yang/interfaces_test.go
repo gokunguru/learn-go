@@ -89,6 +89,14 @@ func TestParseInterfaces(t *testing.T) {
 			if got := ifaces[1].IPv4Display(); got != "unassigned" {
 				t.Errorf("ifaces[1].IPv4Display() = %q, want %q", got, "unassigned")
 			}
+			wantLine0 := `GigabitEthernet1     enabled=true  ip=10.10.20.148 (255.255.255.0), 10.10.20.149 (255.255.255.0) desc="Uplink"`
+			if got := ifaces[0].FormatLine(); got != wantLine0 {
+				t.Errorf("ifaces[0].FormatLine() = %q, want %q", got, wantLine0)
+			}
+			wantLine1 := `GigabitEthernet2     enabled=false ip=unassigned`
+			if got := ifaces[1].FormatLine(); got != wantLine1 {
+				t.Errorf("ifaces[1].FormatLine() = %q, want %q", got, wantLine1)
+			}
 		})
 	}
 }

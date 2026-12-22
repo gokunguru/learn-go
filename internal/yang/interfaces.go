@@ -45,6 +45,15 @@ func (i Interface) IPv4Display() string {
 	return strings.Join(parts, ", ")
 }
 
+// FormatLine formats an interface summary line including optional description.
+func (i Interface) FormatLine() string {
+	line := fmt.Sprintf("%-20s enabled=%-5v ip=%s", i.Name, i.Enabled, i.IPv4Display())
+	if desc := strings.TrimSpace(i.Description); desc != "" {
+		line += fmt.Sprintf(" desc=%q", desc)
+	}
+	return line
+}
+
 // ParseInterfaces decodes an ietf-interfaces NETCONF <rpc-reply> XML payload.
 func ParseInterfaces(rawXML string) ([]Interface, error) {
 	if strings.TrimSpace(rawXML) == "" {
