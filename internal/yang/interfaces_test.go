@@ -8,9 +8,11 @@ func TestParseInterfaces(t *testing.T) {
 			<interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
 				<interface>
 					<name>GigabitEthernet1</name>
+					<description>Uplink</description>
 					<enabled>true</enabled>
 					<ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
 						<address><ip>10.10.20.148</ip><netmask>255.255.255.0</netmask></address>
+						<address><ip>10.10.20.149</ip><netmask>255.255.255.0</netmask></address>
 					</ipv4>
 				</interface>
 				<interface>
@@ -21,18 +23,28 @@ func TestParseInterfaces(t *testing.T) {
 		</data>
 	</rpc-reply>`
 
+	rpcErrReply := `<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="102">
+		<rpc-error>
+			<error-type>protocol</error-type>
+			<error-tag>access-denied</error-tag>
+			<error-message>authorization failed</error-message>
+		</rpc-error>
+	</rpc-reply>`
+
 	tests := []struct {
 		name        string
 		rawXML      string
 		wantCount   int
 		wantFirstIP string
+		wantDesc    string
 		wantErr     bool
 	}{
 		{
 			name:        "valid catalyst 8000v reply",
 			rawXML:      sampleReply,
 			wantCount:   2,
-			wantFirstIP: "10.10.20.148 (255.255.255.0)",
+			wantFirstIP: "10.10.20.148 (255.255.255.0), 10.10.20.149 (255.255.255.0)",
+			wantDesc:    "Uplink",
 		},
 		{
 			name:    "empty payload returns error",
@@ -40,8 +52,18 @@ func TestParseInterfaces(t *testing.T) {
 			wantErr: true,
 		},
 		{
+			name:    "whitespace payload returns error",
+			rawXML:  "   \n\t  ",
+			wantErr: true,
+		},
+		{
 			name:    "malformed xml returns error",
 			rawXML:  "<rpc-reply><broken>",
+			wantErr: true,
+		},
+		{
+			name:    "netconf rpc-error returns error",
+			rawXML:  rpcErrReply,
 			wantErr: true,
 		},
 	}
@@ -57,6 +79,9 @@ func TestParseInterfaces(t *testing.T) {
 			}
 			if len(ifaces) != tc.wantCount {
 				t.Fatalf("got %d interfaces, want %d", len(ifaces), tc.wantCount)
+			}
+			if ifaces[0].Description != tc.wantDesc {
+				t.Errorf("ifaces[0].Description = %q, want %q", ifaces[0].Description, tc.wantDesc)
 			}
 			if got := ifaces[0].IPv4Display(); got != tc.wantFirstIP {
 				t.Errorf("ifaces[0].IPv4Display() = %q, want %q", got, tc.wantFirstIP)
